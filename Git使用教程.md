@@ -90,6 +90,7 @@ Git 对**纯文本文件**最有效：它能精确记录哪一行增、哪一行
 一个完整片段（Windows PowerShell 示例，逐行输入）：
 
 ```powershell
+# 按顺序逐行输入，每行敲完按回车
 cd ~
 mkdir git_practice
 cd git_practice
@@ -99,7 +100,17 @@ dir
 
 执行后 `pwd` 显示类似 `C:\Users\Alice\git_practice`，`dir` 显示空目录。若提示「无法将项识别为 cmdlet」，多半是命令打错，或把 macOS 的 `ls`、`touch` 用在了 PowerShell 中。
 
-## 1.5 纯文本、编码与编辑器
+## 1.5 代码块怎么读：逐行、任选与整段脚本
+
+本教程的代码块分三类，执行方式不同，动手前先看块内第一行注释或块前的说明：
+
+1. **逐行执行型**：块内每行是一条独立命令，敲完一行按回车、等它执行结束再敲下一行。**不要把多行当成一个整体同时输入**，更不要在写着「修改文件……」「在网页操作」的地方跳过手动步骤直接往下敲。
+2. **任选一条型**：块内几条命令解决同一件事的不同情况（如 Windows 与 macOS 写法、安全删除与强制删除），只执行符合自己情况的那一条，其余不要执行。
+3. **整段脚本型**：只有附录 A.3 标有 `set -e` 的练习脚本可以整段复制粘贴一次运行；其余命令行代码块均按前两类逐行或择一执行。
+
+判断技巧：看到 `# 按顺序逐行输入` 就是第一类，看到 `# 任选一条` 就是第二类；没有注释的流程块已拆成编号步骤，每个步骤单独给代码块。
+
+## 1.6 纯文本、编码与编辑器
 
 Git 记录的是文字内容。用 Word 保存的 `.docx` 里除了文字，还夹着字体、版式、压缩数据，Git 无法逐行比对；而 `.txt`、`.md`、`.py` 这类纯文本文件只存字符本身，Git 可以逐行记录变化。
 
@@ -177,6 +188,7 @@ git --version
 Git 会在每次提交里写入「谁提交的」。首次安装后需要告诉它名字与邮箱，只需设置一次，之后全局生效：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git config --global user.name "Zhang San"
 git config --global user.email "zhangsan@example.com"
 git config --global init.defaultBranch main
@@ -192,6 +204,7 @@ git config --global init.defaultBranch main
 再设置两条减少跨平台麻烦的选项：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git config --global core.quotepath false
 git config --global core.autocrlf input
 ```
@@ -245,6 +258,7 @@ git config --global --list
 ## 3.1 建练习目录并初始化
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 cd ~
 mkdir git_practice
 cd git_practice
@@ -359,6 +373,7 @@ git log
 输出包含提交编号、作者、日期与说明。按 `q` 退出分页显示。更简洁的两种写法：
 
 ```bash
+# 两种写法任选一条执行
 git log --oneline
 git log --oneline --graph --decorate
 ```
@@ -386,6 +401,7 @@ git diff
 再依次执行：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git add note.txt
 git diff --staged
 git commit -m "补充第三行说明"
@@ -420,6 +436,7 @@ Git 的价值有一半在于「允许反悔」。不同反悔对应不同命令�
 文件改乱了，想恢复到上一次提交或暂存时的样子：
 
 ```bash
+# 按目的任选一条执行，不要两条一起敲
 git restore note.txt
 git restore .
 ```
@@ -433,6 +450,7 @@ git restore .
 已经 `git add` 了，但反悔不想这次提交：
 
 ```bash
+# 按目的任选一条执行，不要两条一起敲
 git restore --staged note.txt
 git restore --staged .
 ```
@@ -446,6 +464,7 @@ git restore --staged .
 刚提交完发现说明打错、漏加一个文件：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git add 漏掉的文件.txt
 git commit --amend -m "修正后的提交说明"
 ```
@@ -536,6 +555,7 @@ dist/
 一个容易踩的坑：**已经被 Git 跟踪过的文件，写进 `.gitignore` 不会自动停止跟踪**。需要先从索引移除（保留磁盘文件）：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git rm --cached 文件名
 git commit -m "chore: 停止跟踪误加入的文件"
 ```
@@ -619,6 +639,7 @@ ssh-keygen -t ed25519 -C "zhangsan@example.com"
 第 2 步，复制公钥内容到剪贴板：
 
 ```bash
+# 按系统任选一条执行，不要两条一起敲
 # Windows PowerShell
 Get-Content ~/.ssh/id_ed25519.pub | Set-Clipboard
 # macOS
@@ -640,6 +661,7 @@ ssh -T git@github.com
 在本地仓库目录内执行：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 cd ~/git_practice
 git remote add origin https://github.com/你的用户名/git_practice.git
 git remote -v
@@ -680,6 +702,7 @@ git push -u origin main
 ## 5.7 从零克隆别人的仓库
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 cd ~
 git clone https://github.com/用户名/仓库名.git
 cd 仓库名
@@ -705,14 +728,35 @@ git log --oneline
 
 适合小团队、私有项目、公司内网协作。对方被加入后，操作的是**你这一个仓库**，不需要另建副本。
 
-建库并推送首版内容（在自己电脑上）：
+建库并推送首版内容（在自己电脑上，按步骤逐条敲，每步结束再做下一步）：
+
+第 1 步，进入项目文件夹并初始化仓库：
 
 ```bash
 cd ~/md-guides
+```
+
+```bash
 git init -b main
+```
+
+第 2 步，把所有文件加入暂存区并提交：
+
+```bash
 git add .
+```
+
+```bash
 git commit -m "docs: 初始化项目"
+```
+
+第 3 步，先在网页建好空仓库，再关联远程地址并推送：
+
+```bash
 git remote add origin https://github.com/你的用户名/md-guides.git
+```
+
+```bash
 git push -u origin main
 ```
 
@@ -753,19 +797,43 @@ Gitee 对应入口为「管理 → 仓库成员管理 → 添加成员」；GitL
 
 ### 5.10.1 情形 A：收到协作者邀请，直接参与同一个仓库
 
-前提：对方已在仓库设置里把你加为 Write 协作者，且你已接受邀请。
+前提：对方已在仓库设置里把你加为 Write 协作者，且你已接受邀请。下面按步骤**逐条执行**，每步敲完按回车，等命令结束再做下一步。
+
+第 1 步，把对方仓库下载到自己电脑，并进入刚生成的文件夹：
 
 ```bash
 git clone https://github.com/对方用户名/项目名.git
+```
+
+```bash
 cd 项目名
+```
+
+第 2 步，从当前 `main` 开一条自己的功能分支（不要直接在 `main` 上改）：
+
+```bash
 git switch -c feature-我的改动
-# 修改文件……
+```
+
+第 3 步，**停下来**：用编辑器修改项目里的文件，保存后回到终端，把改动放进暂存区：
+
+```bash
 git add .
+```
+
+第 4 步，把暂存区内容存成一条提交：
+
+```bash
 git commit -m "feat: 说明这次改动"
+```
+
+第 5 步，把这条分支推到对方的仓库（`-u` 记住上游，以后这条分支只需 `git push`）：
+
+```bash
 git push -u origin feature-我的改动
 ```
 
-如果仓库开启了分支保护，接着在网页上对这个仓库发起 PR，等待项目负责人合并；若允许直接推送且你改的正是 `main`，先 `git pull --rebase` 同步他人提交，再 `git push origin main`。
+第 6 步，如果仓库开启了分支保护，接着在网页上对这个仓库发起 PR，等待项目负责人合并；若允许直接推送且你改的正是 `main`，先执行 `git pull --rebase` 同步他人提交，再执行 `git push origin main`——这两条也要分两次敲，不能合在同一行。
 
 ### 5.10.2 情形 B：没有邀请，通过 Fork 参与公开项目
 
@@ -773,18 +841,22 @@ git push -u origin feature-我的改动
 
 第 1 步，在网页上打开对方仓库，点右上角 `Fork`，选自己的账号，生成 `你的用户名/项目名`。
 
-第 2 步，克隆**自己 fork 的地址**到本地：
+第 2 步，克隆**自己 fork 的地址**到本地（三条命令按行依次执行，每条按回车等结束）：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 cd ~
 git clone https://github.com/你的用户名/项目名.git
 cd 项目名
 ```
 
-第 3 步，把原项目添加为上游远程（只添加一次）：
+第 3 步，把原项目添加为上游远程（只添加一次；第一条执行完再用第二条核对）：
 
 ```bash
 git remote add upstream https://github.com/原作者/项目名.git
+```
+
+```bash
 git remote -v
 ```
 
@@ -795,30 +867,67 @@ git remote -v
 | `origin` | 你自己账号下的 fork | 推送自己的分支、发起 PR 的来源 |
 | `upstream` | 原作者的仓库 | 只用来获取上游最新进度，通常无写权限 |
 
-第 4 步，开分支改动并推到自己的 fork：
+第 4 步，开分支改动并推到自己的 fork，分步执行：
+
+① 创建并切换到功能分支：
 
 ```bash
 git switch -c feature-我的改动
-# 修改文件……
+```
+
+② **停下来**修改文件并保存，回到终端暂存改动：
+
+```bash
 git add .
+```
+
+③ 把改动存成一条提交：
+
+```bash
 git commit -m "fix: 修好某个问题"
+```
+
+④ 把这条分支推到自己的 fork：
+
+```bash
 git push -u origin feature-我的改动
 ```
 
 第 5 步，在网页发起 PR：打开自己 fork 的页面，点 `Contribute → Open pull request`；或打开原仓库的 `Pull requests → New pull request → Compare across forks`，**来源选自己 fork 的功能分支，目标选原仓库的 `main`**。填写改了什么、为什么改，提交等待审查。
 
-第 6 步，同步上游更新（避免 fork 落后导致 PR 混入无关提交）：
+第 6 步，同步上游更新（避免 fork 落后导致 PR 混入无关提交），分两阶段逐条执行：
+
+阶段一，把自己的 `main` 更新到上游最新：
 
 ```bash
 git fetch upstream
-git switch main
-git merge upstream/main
-git push origin main
+```
 
+```bash
+git switch main
+```
+
+```bash
+git merge upstream/main
+```
+
+```bash
+git push origin main
+```
+
+阶段二，把自己的功能分支接到更新后的 `main` 之上：
+
+```bash
 git switch feature-我的改动
+```
+
+```bash
 git rebase main
-# 若有冲突：按 6.4 节删除冲突标记、选定内容并 git add，
-# 然后执行 git rebase --continue（变基过程不需要再 git commit）
+```
+
+若这一步报冲突，**停下来**按 6.4 节删除冲突标记、选定内容后执行 `git add`，再执行 `git rebase --continue`；变基过程不需要再 `git commit`。冲突处理完再执行最后一条：
+
+```bash
 git push --force-with-lease origin feature-我的改动
 ```
 
@@ -881,6 +990,7 @@ C1 ── C2 ── C3 ──┴────────── 主干 main ─�
 ## 6.2 查看、创建与切换分支
 
 ```bash
+# 按目的任选一条执行，不要四条一起敲
 git branch              # 列出本地分支，星号标出当前所在分支
 git branch feature-a    # 从当前提交创建新分支
 git switch feature-a    # 切换到该分支（新版本推荐）
@@ -893,15 +1003,31 @@ git switch -c feature-b # 创建并立刻切换到新分支
 
 ## 6.3 在分支上工作并合并回主干
 
-一个完整例子：
+一个完整例子，分步执行：
+
+第 1 步，创建并切到功能分支：
 
 ```bash
 git switch -c feature-a
-# 用编辑器修改 note.txt，加入一段新内容
-git add note.txt
-git commit -m "feat: 在分支上增加新段落"
+```
 
+第 2 步，**停下来**用编辑器修改 `note.txt`，加入一段新内容并保存，再回到终端暂存并提交：
+
+```bash
+git add note.txt
+```
+
+```bash
+git commit -m "feat: 在分支上增加新段落"
+```
+
+第 3 步，切回主干并合并（两条依次敲）：
+
+```bash
 git switch main
+```
+
+```bash
 git merge feature-a
 ```
 
@@ -918,23 +1044,47 @@ git merge feature-a
 
 **冲突**（conflict）发生在两条分支修改了**同一处内容**，Git 无法替你决定留哪一版。这不是出错，而是需要人做选择。
 
-复现一次冲突的最小步骤（可在练习目录尝试）：
+复现一次冲突的最小步骤（可在练习目录尝试，每一步停下改完文件再敲下一条命令）：
+
+第 1 步，切到 `main`：
 
 ```bash
-# 在 main 上改第一行并提交
 git switch main
-# 把 note.txt 第一行改成「主干版本」
+```
+
+第 2 步，把 `note.txt` 第一行改成「主干版本」并保存，然后暂存、提交：
+
+```bash
 git add note.txt
+```
+
+```bash
 git commit -m "docs: 主干修改第一行"
+```
 
-# 在 feature-a 上也改第一行并提交（先切回 feature-a 改内容为「分支版本」）
+第 3 步，切到 `feature-a`：
+
+```bash
 git switch feature-a
-# 把 note.txt 第一行改成「分支版本」
-git add note.txt
-git commit -m "docs: 分支修改第一行"
+```
 
-# 合并时触发冲突
+第 4 步，把 `note.txt` 第一行改成「分支版本」并保存，然后暂存、提交：
+
+```bash
+git add note.txt
+```
+
+```bash
+git commit -m "docs: 分支修改第一行"
+```
+
+第 5 步，切回 `main` 并尝试合并，触发冲突：
+
+```bash
 git switch main
+```
+
+```bash
 git merge feature-a
 ```
 
@@ -960,10 +1110,13 @@ Git 输出 `CONFLICT (content): Merge conflict in note.txt`，`git status` 显�
 
 1. 用编辑器把整个冲突块替换成**最终想要的文字**，并删掉 `<<<<<<<`、`=======`、`>>>>>>>` 三行标记。例如直接写成「两版合并后的最终版本」。
 2. 保存文件。
-3. 告诉 Git 冲突已处理完：
+3. 告诉 Git 冲突已处理完（两条按顺序分次执行）：
 
 ```bash
 git add note.txt
+```
+
+```bash
 git commit -m "merge: 合并 feature-a 并解决第一行冲突"
 ```
 
@@ -974,6 +1127,7 @@ git commit -m "merge: 合并 feature-a 并解决第一行冲突"
 ## 6.5 删除与清理分支
 
 ```bash
+# 按目的任选一条执行，不要三条一起敲
 git branch -d feature-a     # 删除已合并的分支（安全，未合并会拒绝）
 git branch -D feature-a     # 强制删除，哪怕还没合并，风险自负
 git push origin --delete feature-a  # 删除远程分支
@@ -1010,11 +1164,18 @@ git push origin --delete feature-a  # 删除远程分支
 
 ## 7.1 个人项目的固定循环
 
-不需要记忆几十条命令，个人使用只需重复这五步：
+不需要记忆几十条命令，个人使用只需重复这五步，按步骤逐条敲，不要整块粘贴：
+
+第 1 步，先看当前状态：
 
 ```bash
 git status
-# 改文件……
+```
+
+第 2 步，**停下来**改文件并保存，再回到终端执行第 3～5 步（每条敲完按回车，等结束再敲下一条）：
+
+```bash
+# 按顺序逐行输入，每行敲完按回车
 git add .
 git commit -m "feat: 说明这次改了什么"
 git push
@@ -1024,16 +1185,35 @@ git push
 
 ## 7.2 团队项目的固定循环
 
+按阶段分步执行，中间在网页上的操作需要停下来完成：
+
+阶段一，同步主干并开功能分支（三条依次敲）：
+
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git switch main
 git pull
 git switch -c feature-xxx
-# 改文件、测试
+```
+
+阶段二，**停下来**改文件、测试并保存，然后依次提交并推送功能分支：
+
+```bash
 git add .
+```
+
+```bash
 git commit -m "feat: xxx"
+```
+
+```bash
 git push -u origin feature-xxx
-# 在网页发起 PR / MR，等待审查并合并
-# 合并后回到本地清理
+```
+
+阶段三，**停下来**在网页发起 PR / MR，等待审查并合并；合并完成后回到本地清理：
+
+```bash
+# 按顺序逐行输入，每行敲完按回车
 git switch main
 git pull
 git branch -d feature-xxx
@@ -1132,8 +1312,13 @@ git branch -d feature-xxx
 
 **事故一：文件被删了或改坏了，还没提交**
 
+先用第一条确认状态，再用第二条恢复（分两次敲）：
+
 ```bash
 git status
+```
+
+```bash
 git restore 文件名
 ```
 
@@ -1141,12 +1326,29 @@ git restore 文件名
 
 **事故二：把改动提交到了错误的分支**
 
-改动还在本地、尚未推送：
+改动还在本地、尚未推送，按四步依次执行（每条敲完按回车，确认成功再敲下一条）：
+
+第 1 步，切到正确分支：
 
 ```bash
 git switch 正确分支
+```
+
+第 2 步，把误提交的改动摘过来：
+
+```bash
 git cherry-pick 错误提交编号
+```
+
+第 3 步，切回错误分支：
+
+```bash
 git switch 错误分支
+```
+
+第 4 步，删掉错误分支上那条误提交（先跑 `git log --oneline` 核对编号）：
+
+```bash
 git reset --hard HEAD~1
 ```
 
@@ -1166,9 +1368,10 @@ git reset --hard HEAD~1
 
 ## 8.4 求助时怎么把问题讲清楚
 
-把下面四段文字贴给协助者，绝大多数问题一轮就能定位：
+把下面四条命令的输出贴给协助者（逐条执行、逐条复制输出），绝大多数问题一轮就能定位：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git --version
 git status
 git remote -v
@@ -1336,9 +1539,10 @@ Git 命令统一为 `git <子命令> [选项] [参数]` 的形式，例如 `git 
 | `-n` / `--dry-run` | 只预览将要做的事，不真正执行，适合危险命令先试跑 |
 | `--` | 分隔选项与文件路径，用于文件名以短横线开头或路径易歧义时 |
 
-三条随查随用的帮助命令：
+三条随查随用的帮助命令（按需要任选一条执行）：
 
 ```bash
+# 按目的任选一条执行，不要三条一起敲
 git --version
 git help commit
 git commit -h
@@ -1538,9 +1742,10 @@ git commit -h
 
 ## B.9 推荐别名与危险命令红线
 
-每天重复输入长命令时，可用别名缩短。以下六条均为只读或低风险别名，可一次配置：
+每天重复输入长命令时，可用别名缩短。以下六条均为只读或低风险别名，可逐行依次配置（每行敲完按回车，敲完一条会出现新的提示符）：
 
 ```bash
+# 按顺序逐行输入，每行敲完按回车
 git config --global alias.st status
 git config --global alias.co checkout
 git config --global alias.br branch
@@ -1640,7 +1845,8 @@ git config --global alias.df diff
   - [1.2 路径：文件到底放在哪里](#12-路径文件到底放在哪里)
   - [1.3 命令行是什么，怎么打开](#13-命令行是什么怎么打开)
   - [1.4 三条最基础的命令行操作](#14-三条最基础的命令行操作)
-  - [1.5 纯文本、编码与编辑器](#15-纯文本编码与编辑器)
+  - [1.5 代码块怎么读：逐行、任选与整段脚本](#15-代码块怎么读逐行任选与整段脚本)
+  - [1.6 纯文本、编码与编辑器](#16-纯文本编码与编辑器)
 - [第二篇 Git 是什么与装好它](#第二篇-git-是什么与装好它)
   - [2.1 没有 Git 时的文件管理](#21-没有-git-时的文件管理)
   - [2.2 三个核心概念：仓库、提交、快照](#22-三个核心概念仓库提交快照)
