@@ -1312,6 +1312,258 @@ cat note.txt
 
 ---
 
+# 附录 B 常用 Git 命令大全
+
+本附录按用途汇总 140 余条常用命令与参数，供日常对照查阅。每条给出写法、作用与必要的安全边界；不展开内部原理，只讲「什么时候敲哪一条、敲完会发生什么」。零基础读者可先掌握 B.2～B.6 中的加粗命令，其余按需检索。
+
+## B.1 读懂命令的通用约定
+
+Git 命令统一为 `git <子命令> [选项] [参数]` 的形式，例如 `git commit -m "说明"` 中 `commit` 是子命令，`-m` 是选项，`"说明"` 是参数。
+
+**表 B-1 命令书写符号与高频选项**
+
+| 符号或选项 | 含义 |
+|------------|------|
+| `<内容>` | 必须替换成真实值的占位符，尖括号本身不输入 |
+| `[内容]` | 可省略的部分 |
+| `HEAD` | 当前所在分支的最新提交 |
+| `HEAD~1`、`HEAD~2` | 当前提交的上一条、上上条提交；`HEAD^` 等价于 `HEAD~1` |
+| `分支A..分支B` | 从 A 分叉后到 B 之间的提交范围 |
+| `-m "文字"` | 直接给出提交说明，不打开编辑器 |
+| `-a` / `--all` | 涉及全部、所有分支或所有改动，具体含义随子命令变化 |
+| `-q` / `--quiet` | 只输出错误，隐藏成功信息 |
+| `-v` / `--verbose` | 输出更详细信息 |
+| `-n` / `--dry-run` | 只预览将要做的事，不真正执行，适合危险命令先试跑 |
+| `--` | 分隔选项与文件路径，用于文件名以短横线开头或路径易歧义时 |
+
+三条随查随用的帮助命令：
+
+```bash
+git --version
+git help commit
+git commit -h
+```
+
+`git help 子命令` 打开完整手册，`git 子命令 -h` 在终端直接列出精简参数表。任何时候拿不准一条命令的参数，先跑 `-h`，不必背。
+
+## B.2 安装确认、配置与初始化
+
+**表 B-2 配置与初始化命令**
+
+| 命令 | 作用 | 示例或说明 |
+|------|------|------------|
+| `git --version` | 查看版本，确认安装成功 | 输出 `git version 2.x.x` |
+| `git config --global user.name "名字"` | 设置全局提交者姓名，只需一次 | 只影响本机当前用户 |
+| `git config --global user.email "邮箱"` | 设置全局提交者邮箱，只需一次 | 建议与托管平台注册邮箱一致 |
+| `git config --global init.defaultBranch main` | 新仓库默认分支名设为 `main` | 避免老版本默认 `master` |
+| `git config --global core.quotepath false` | 中文文件名正常显示 | 否则输出 escapes 形式 |
+| `git config --global core.autocrlf input` | 统一换行符，减少跨平台误报 | Windows 纯 Windows 团队可用 `true` |
+| `git config --global --list` | 列出全局配置 | 检查是否设置成功 |
+| `git config --get user.name` | 查看某一项配置的值 | 去掉 `--global` 可看当前仓库值 |
+| `git config --unset user.name` | 删除某一项配置 | 加 `--global` 删除全局项 |
+| `git config --global --edit` | 用编辑器直接改配置文件 | 适合批量调整 |
+| `git config --global alias.lg "log --oneline --graph --decorate --all"` | 给长命令起短别名 | 之后输入 `git lg` 即可 |
+| `git init` | 在当前目录建立仓库 | 生成隐藏 `.git` 目录 |
+| `git init -b main` | 初始化并显式指定分支为 `main` | 不依赖全局默认分支配置 |
+| `git config user.name "名字"` | 只给当前仓库设置姓名 | 去掉 `--global` 即局部生效 |
+
+日常首次装机只需执行表中前四项配置；之后换项目不必重复设置全局项。
+
+## B.3 查看状态、历史、差异与搜索
+
+**表 B-3 查看类命令**
+
+| 命令 | 作用 | 常用变体 |
+|------|------|----------|
+| `git status` | 查看工作区与暂存区状态 | `git status -s` 每行一条精简输出 |
+| `git log` | 按时间倒序列出提交 | 按 `q` 退出分页 |
+| `git log --oneline` | 每条提交压成一行 | 显示短编号与说明 |
+| `git log --oneline --graph --decorate --all` | 图形化显示全部分支历史 | 看清分叉与合并最直观 |
+| `git log -n 5` | 只看最近 5 条 | 数字可改 |
+| `git log --author=" Zhang"` | 按作者筛选 | 关键字不必完全匹配 |
+| `git log --since="2026-01-01"` | 只看某日期之后的提交 | 可配 `--until` |
+| `git log --grep="fix"` | 按提交说明搜索 | 区分大小写可加 `-i` |
+| `git log --stat` | 每条提交附带改动文件与行数统计 | 快速看改动规模 |
+| `git log --follow 文件名` | 追踪单个文件（含改名）的历史 | 查某份文档何时被改 |
+| `git log -- 文件名` | 只看涉及该文件的提交 | 注意 `--` 不能省 |
+| `git diff` | 工作区与暂存区的差异 | 不加参数最常用 |
+| `git diff --staged` | 暂存区与最后一次提交的差异 | 提交前复核用；旧写法 `--cached` |
+| `git diff HEAD` | 工作区与最后一次提交的全部差异 | 含未暂存与已暂存 |
+| `git diff HEAD~1` | 当前工作区与上一条提交的差异 | 换成编号可对比任意历史点 |
+| `git diff 分支A..分支B` | 比较两个分支的差异 | 也接受两个提交编号 |
+| `git diff --stat` | 只显示改动文件与行数汇总 | 不展开逐行内容 |
+| `git diff --word-diff` | 按词而不是按行显示差异 | 适合长句只改了几个字 |
+| `git show 提交编号` | 查看某次提交的说明与逐行改动 | `git show HEAD` 看最近一次 |
+| `git show 提交编号:文件名` | 查看历史某次提交里的文件内容 | 不改动当前工作区 |
+| `git blame 文件名` | 逐行显示最后修改人与提交编号 | 定位某行是谁改的 |
+| `git shortlog -sn` | 按作者统计提交次数 | `-s` 省略说明，`-n` 按次数排序 |
+| `git reflog` | 查看本地 HEAD 的全部移动记录 | 找回误 reset 的提交 |
+| `git grep "关键词"` | 在当前版本的文件内容里搜文字 | 比系统搜索更快且只搜受跟踪文件 |
+
+## B.4 跟踪、暂存、提交与文件操作
+
+**表 B-4 改动与提交类命令**
+
+| 命令 | 作用 | 示例或边界 |
+|------|------|------------|
+| `git add 文件名` | 把指定文件的改动放入暂存区 | 可一次写多个文件名 |
+| `git add .` | 添加当前目录及子目录的所有改动 | 先配好 `.gitignore` 再常用 |
+| `git add -A` | 添加整个仓库的所有改动（含删除） | 与 `git add --all` 等价 |
+| `git add -u` | 只添加已跟踪文件的改动与新删除 | 不收起未跟踪的新文件 |
+| `git add -p` | 逐块询问是否暂存，可只挑一部分改动 | 改了一大段但只想提交一行时很有用 |
+| `git commit -m "说明"` | 把暂存区内容正式提交 | 最常用提交写法 |
+| `git commit -am "说明"` | 跳过 `git add`，直接提交已跟踪文件的改动 | 对未跟踪的新文件无效 |
+| `git commit --amend -m "新说明"` | 用新说明与新暂存内容替换最后一条提交 | 仅用于尚未推送的本地提交 |
+| `git commit --amend --no-edit` | 补文件到最后一条提交，保留原说明 | 先 `git add 漏掉的文件` |
+| `git rm 文件名` | 从工作区删除文件并记入暂存区 | 磁盘文件会一起被删 |
+| `git rm --cached 文件名` | 只停止跟踪，保留磁盘上的文件 | 把误加入的文件补进 `.gitignore` 时用 |
+| `git mv 旧名 新名` | 给文件改名并记入暂存区 | 等价于 `mv` 后 `git add` 与 `git rm` |
+| `git restore 文件名` | 丢弃工作区未暂存的改动 | 不可撤销，执行前先看 `git diff` |
+| `git restore --staged 文件名` | 把文件从暂存区撤出，保留文件内容 | 无提交的新仓库改用 `git rm --cached` |
+| `git restore --source=HEAD~1 文件名` | 用上一条提交的版本覆盖工作区文件 | 只取回单个旧文件，不改历史指针 |
+| `git clean -n` | 预览将删除哪些未跟踪文件 | 加 `-d` 含未跟踪目录 |
+| `git clean -fd` | 真正删除未跟踪文件与目录 | 不可恢复，绝不在重要目录使用 |
+
+## B.5 撤销、回退、暂存与搬运提交
+
+**表 B-5 撤销与恢复类命令**
+
+| 命令 | 作用 | 风险与替代 |
+|------|------|------------|
+| `git reset --soft HEAD~1` | 撤销最后一条提交，改动留在暂存区 | 不丢内容，适合重新整理提交 |
+| `git reset HEAD~1` | 默认 `--mixed`：撤销提交，改动回到未暂存 | 不丢工作区内容 |
+| `git reset --hard HEAD~1` | 撤销提交并丢弃工作区与暂存区改动 | 高风险，未提交内容无法找回 |
+| `git reset --hard 提交编号` | 把分支指针与工作区都退到指定提交 | 已提交部分可用 `reflog` 找回 |
+| `git reset 文件名` | 把单个文件从暂存区撤出 | 等价于 `git restore --staged 文件名` |
+| `git revert 提交编号` | 生成一条反向提交，抵消指定提交 | 不改已有历史，适合已推送内容 |
+| `git revert --no-edit 提交编号` | 用默认说明直接完成 revert | 不打开编辑器 |
+| `git revert --continue` / `--abort` | 冲突处理后继续 / 放弃 revert | 与 merge 冲突处理不同，无需手动 commit |
+| `git reflog` | 列出 HEAD 移动轨迹与对应编号 | 找回被 reset 掉的提交 |
+| `git stash` | 收起已跟踪文件的未提交改动 | 默认不含未跟踪的新文件 |
+| `git stash push -m "临时收起"` | 带说明收起改动，便于日后辨认 | 推荐写法 |
+| `git stash -u` | 连同未跟踪文件一起收起 | 不含被 `.gitignore` 忽略的文件 |
+| `git stash list` | 列出全部 stash 条目 | 形如 `stash@{0}` |
+| `git stash show -p stash@{0}` | 查看某条 stash 的具体内容 | 取回前先确认 |
+| `git stash pop` | 取回最近一条 stash 并删除该条目 | 工作区不干净时可能冲突 |
+| `git stash apply stash@{0}` | 取回指定条目但保留在列表中 | 适合同一份改动多处试用 |
+| `git stash drop stash@{0}` | 删除指定 stash 条目 | 删除后无法恢复 |
+| `git stash clear` | 清空全部 stash | 不可恢复 |
+| `git cherry-pick 提交编号` | 把另一分支上的单条提交搬进当前分支 | 只搬这一条，不合并整条分支 |
+| `git cherry-pick --continue` / `--abort` | 冲突处理后继续 / 放弃 cherry-pick | 操作前确保工作区干净 |
+
+## B.6 远程与网络同步
+
+**表 B-6 远程类命令**
+
+| 命令 | 作用 | 示例或说明 |
+|------|------|------------|
+| `git remote -v` | 列出全部远程别名与地址 | 显示 `fetch` 与 `push` 两个地址 |
+| `git remote add 别名 地址` | 添加远程仓库 | 惯例把主远程命名为 `origin` |
+| `git remote set-url 别名 新地址` | 修改远程地址 | HTTPS 换 SSH 时用 |
+| `git remote remove 别名` | 删除远程关联 | 只删本地配置，不删网站仓库 |
+| `git remote rename 旧名 新名` | 重命名远程别名 | 例如 `origin` 改 `upstream` |
+| `git remote show origin` | 查看远程分支与跟踪关系 | 排查推送目标时用 |
+| `git ls-remote 地址` | 只读列出远端的分支与标签 | 不下载内容，不动本地仓库 |
+| `git clone 地址` | 完整复制远程仓库到本地 | 自动完成 init 并关联 `origin` |
+| `git clone 地址 目录名` | 克隆并指定本地文件夹名 | 不写目录名则用仓库名 |
+| `git clone -b 分支名 地址` | 克隆后直接切换到指定分支 | 默认克隆的是远程默认分支 |
+| `git clone --depth 1 地址` | 只取最近一次提交（浅克隆） | 历史不完整，不适合继续维护 |
+| `git fetch` | 下载远程最新记录，不改工作区文件 | 最安全的同步第一步 |
+| `git fetch --prune` | 下载并清理本地已失效的远程分支记录 | 远端删过分支时用 |
+| `git fetch upstream` | 只从名为 `upstream` 的远程下载 | Fork 同步上游的标准动作 |
+| `git pull` | 下载并合并到当前分支 | 等价于 `fetch` 加 `merge` |
+| `git pull --rebase` | 下载后把本地提交接在远程提交之后 | 历史更线性，适合协作前同步 |
+| `git pull origin main` | 指定从 `origin` 的 `main` 拉取到当前分支 | 未设置上游跟踪时常用 |
+| `git push` | 上传当前分支已设置的跟踪远程 | 需先 `push -u` 建立跟踪 |
+| `git push -u origin main` | 首次推送并把本地 `main` 关联到 `origin/main` | 之后直接 `git push` 即可 |
+| `git push --dry-run` | 预览将要推送哪些提交，不真正上传 | 大型推送前先确认 |
+| `git push --tags` | 推送全部本地标签 | 标签默认不随 `push` 上传 |
+| `git push origin v1.0` | 只推送指定标签 | 发布版本时常用 |
+| `git push origin --delete 分支名` | 删除远程分支 | 先确认已合并，再通知协作者 |
+| `git push --force-with-lease` | 仅在远端无他人新提交时覆盖远端分支 | 替代危险的 `push --force` |
+
+## B.7 分支、合并、变基与标签
+
+**表 B-7 分支与标签类命令**
+
+| 命令 | 作用 | 示例或说明 |
+|------|------|------------|
+| `git branch` | 列出本地分支，星号标出当前分支 | 后面加名字即创建分支 |
+| `git branch -a` | 列出本地与远程全部分支 | `origin/main` 是上次同步时远端的位置 |
+| `git branch -r` | 只列远程分支 | |
+| `git branch -v` | 显示每条分支的最后一条提交 | 快速分辨各分支进度 |
+| `git branch -d 分支名` | 删除已合并的分支 | 未合并会被拒绝，属安全删除 |
+| `git branch -D 分支名` | 强制删除分支，不检查是否合并 | 未合并提交可能因此丢失 |
+| `git branch -m 新名字` | 给当前分支改名 | 已推送到远程时还需同步删除旧远程分支 |
+| `git branch --merged` | 列出已并入当前分支的分支 | 用于清理完成的功能分支 |
+| `git branch --no-merged` | 列出尚未并入当前分支的分支 | 防止误删未合并工作 |
+| `git switch 分支名` | 切换到指定分支 | 新版推荐写法 |
+| `git switch -c 分支名` | 创建并立刻切换到新分支 | 最常用建分支写法 |
+| `git switch -c 新分支 起点` | 从指定提交或分支开出新分支 | 如 `git switch -c fix main` |
+| `git switch --detach 提交编号` | 脱离分支，直接查看某条历史提交 | 仅查看，不要在此直接提交 |
+| `git checkout 分支名` | 旧版切换分支写法 | 与 `switch` 等价 |
+| `git checkout -b 分支名` | 旧版创建并切换分支写法 | 与 `switch -c` 等价 |
+| `git checkout -- 文件名` | 旧版丢弃工作区改动写法 | 推荐改用 `git restore 文件名` |
+| `git merge 分支名` | 把指定分支合并进当前分支 | 可能触发冲突，按 6.4 节处理 |
+| `git merge --no-ff 分支名` | 即使能快进也生成一条合并提交 | 保留「做过一次合并」的记录 |
+| `git merge --abort` | 放弃尚未提交完成的合并 | 冲突改乱时的退路 |
+| `git merge --continue` | 冲突解决并 `git add` 后继续合并 | |
+| `git rebase 基线分支` | 把当前分支的提交重放到基线分支之后 | 只改写本地尚未共享的提交 |
+| `git rebase -i HEAD~3` | 交互式整理最近 3 条提交（合并、改说明） | 进阶用法，不改写已推送的提交 |
+| `git rebase --continue` / `--skip` / `--abort` | 冲突后继续 / 跳过当前提交 / 放弃变基 | 冲突处理后先 `git add` |
+| `git tag` | 列出全部标签 | 按字母排序 |
+| `git tag v1.0` | 给当前提交贴轻量标签 | 标签只是指向提交的名字 |
+| `git tag -a v1.0 -m "首个正式版"` | 创建带说明与签名的附注标签 | 发布版本推荐 |
+| `git tag v1.0 提交编号` | 给历史某条提交补标签 | 编号可用 `git log --oneline` 查 |
+| `git tag -d v1.0` | 删除本地标签 | 远端标签需用 `push origin --delete v1.0` |
+| `git worktree add ../目录 分支名` | 在另一目录同时检出另一条分支 | 不用反复 `switch` 就能并行处理两条分支 |
+| `git worktree list` / `remove ../目录` | 列出 / 移除额外工作目录 | 主工作目录不受影响 |
+
+## B.8 排查、归档与离线传递
+
+**表 B-8 排查与工具类命令**
+
+| 命令 | 作用 | 示例或说明 |
+|------|------|------------|
+| `git bisect start` | 开启二分查找，定位引入问题的提交 | 适合「以前能用、现在坏了」 |
+| `git bisect bad` | 标记当前版本有问题 | 接着 `git switch` 到一个旧版本 |
+| `git bisect good` | 标记当前版本正常 | Git 自动二分切换，重复标记直到定位 |
+| `git bisect reset` | 结束二分查找并回到原分支 | 查找结束后务必执行 |
+| `git fsck --lost-found` | 检查对象库完整性并列出悬空提交 | 极端情况下找回无引用对象 |
+| `git gc` | 压缩与清理仓库内部对象 | Git 会自动执行，一般无需手动 |
+| `git archive --format=zip -o out.zip HEAD` | 导出不含 `.git` 历史的干净压缩包 | 发给不需要仓库历史的人 |
+| `git archive --format=tar.gz -o out.tar.gz v1.0` | 按标签导出指定版本 | 打包发布常用 |
+| `git bundle create repo.bundle --all` | 把整个仓库打包成单个离线文件 | 无网络时通过 U 盘或邮件传递 |
+| `git clone repo.bundle 目录` | 从 bundle 文件还原仓库 | 支持完整的提交与分支历史 |
+
+## B.9 推荐别名与危险命令红线
+
+每天重复输入长命令时，可用别名缩短。以下六条均为只读或低风险别名，可一次配置：
+
+```bash
+git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.ci commit
+git config --global alias.lg "log --oneline --graph --decorate --all"
+git config --global alias.df diff
+```
+
+配置后 `git st` 等价于 `git status`，`git lg` 直接显示带分支图的紧凑历史。别名只改变输入长度，不改变命令行为。
+
+**表 B-9 危险命令与安全替代**
+
+| 高风险操作 | 可能后果 | 安全替代 |
+|------------|----------|----------|
+| `git reset --hard` | 未提交改动被覆盖且无法找回 | 先看 `git status`，改用 `reset --soft` 或 `git stash` |
+| `git clean -fd` | 删除全部未跟踪文件，不可恢复 | 先 `git clean -n` 预览，再逐项确认 |
+| `git push --force` | 覆盖远程历史，可能抹掉他人提交 | `git push --force-with-lease`，或先 `git pull --rebase` |
+| 对已推送提交执行 `rebase` / `amend` | 协作者历史与远端不一致 | 已推送的撤销统一用 `git revert` |
+| `git branch -D` | 丢弃尚未合并的分支提交 | 先用 `git branch -d`；确需强删前用 `git log 分支名` 确认内容 |
+| 直接删除 `.git` 目录 | 全部历史瞬间消失 | 需要重新开始时先 `git bundle` 或复制整个文件夹备份 |
+
+---
+
 # 附录 L 命令总表与资料索引
 
 ## L.1 按场景速查
@@ -1454,6 +1706,16 @@ cat note.txt
   - [A.2 初学常见误区](#a2-初学常见误区)
   - [A.3 30 分钟上手练习](#a3-30-分钟上手练习)
   - [A.4 自测题与答案](#a4-自测题与答案)
+- [附录 B 常用 Git 命令大全](#附录-b-常用-git-命令大全)
+  - [B.1 读懂命令的通用约定](#b1-读懂命令的通用约定)
+  - [B.2 安装确认、配置与初始化](#b2-安装确认配置与初始化)
+  - [B.3 查看状态、历史、差异与搜索](#b3-查看状态历史差异与搜索)
+  - [B.4 跟踪、暂存、提交与文件操作](#b4-跟踪暂存提交与文件操作)
+  - [B.5 撤销、回退、暂存与搬运提交](#b5-撤销回退暂存与搬运提交)
+  - [B.6 远程与网络同步](#b6-远程与网络同步)
+  - [B.7 分支、合并、变基与标签](#b7-分支合并变基与标签)
+  - [B.8 排查、归档与离线传递](#b8-排查归档与离线传递)
+  - [B.9 推荐别名与危险命令红线](#b9-推荐别名与危险命令红线)
 - [附录 L 命令总表与资料索引](#附录-l-命令总表与资料索引)
   - [L.1 按场景速查](#l1-按场景速查)
   - [L.2 官方与推荐资料](#l2-官方与推荐资料)
@@ -1486,4 +1748,13 @@ cat note.txt
 - 表 8-1 常见报错与处理
 - 表 A-1 新手高频术语
 - 表 A-2 自测题
+- 表 B-1 命令书写符号与高频选项
+- 表 B-2 配置与初始化命令
+- 表 B-3 查看类命令
+- 表 B-4 改动与提交类命令
+- 表 B-5 撤销与恢复类命令
+- 表 B-6 远程类命令
+- 表 B-7 分支与标签类命令
+- 表 B-8 排查与工具类命令
+- 表 B-9 危险命令与安全替代
 - 表 L-1 常用命令一页速查
