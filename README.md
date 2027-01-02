@@ -18,13 +18,6 @@ A bilingual (Chinese / English) collection of detailed beginner-friendly technic
 | AI 上下文 / AI Context | [AI上下文_中文版.md](AI上下文_中文版.md) | [AI上下文_英文版.md](AI上下文_英文版.md) | [AI上下文_中文版.docx](AI上下文_中文版.docx) | [AI上下文_英文版.docx](AI上下文_英文版.docx) |
 | AI 记忆 / AI Memory | [AI记忆_中文版.md](AI记忆_中文版.md) | [AI记忆_英文版.md](AI记忆_英文版.md) | [AI记忆_中文版.docx](AI记忆_中文版.docx) | [AI记忆_英文版.docx](AI记忆_英文版.docx) |
 
-## 合订本 / Anthologies
-
-| 文件 / File | 说明 / Description |
-|---|---|
-| [技术完全指南合集_中文版.docx](技术完全指南合集_中文版.docx) | 九篇中文教程完整合订本，含封面、两级可点击目录与页码 / Complete Chinese anthology with cover, clickable two-level TOC and page numbers |
-| [技术完全指南合集_英文版.docx](技术完全指南合集_英文版.docx) | 九篇英文教程完整合订本，含封面、两级可点击目录与页码 / Complete English anthology with cover, clickable two-level TOC and page numbers |
-
 ## 内容概要 / Contents
 
 - **排序算法 / Sorting Algorithms**：比较排序、非比较排序、外部排序、排序网络、并行与部分排序，附可运行 Python 参考实现与验证框架。
